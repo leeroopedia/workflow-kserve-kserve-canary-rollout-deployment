@@ -1,0 +1,48 @@
+# Canary Rollout Deployment Configuration
+# =========================================
+# Customize these values for your deployment.
+
+# InferenceService settings
+inference_service:
+  name: "my-model"
+  namespace: "default"
+
+# Initial model deployment
+initial_model:
+  framework: "tensorflow"
+  storage_uri: "gs://kfserving-examples/models/tensorflow/flowers"
+  # Optional: service account for storage credentials
+  # service_account_name: "sa-model-storage"
+
+# Canary model (new version)
+canary_model:
+  storage_uri: "gs://kfserving-examples/models/tensorflow/flowers-2"
+
+# Canary rollout strategy
+rollout:
+  # Initial canary traffic percentage (0-100)
+  initial_canary_percent: 10
+  # Traffic increments during gradual rollout
+  traffic_increments: [10, 25, 50, 75, 100]
+  # Enable tag-based routing for direct canary/stable testing
+  enable_tag_routing: true
+
+# Validation settings
+validation:
+  # Number of test requests to send during validation
+  num_requests: 20
+  # Input data file for test predictions
+  input_file: "examples/input.json"
+  # Maximum acceptable error rate (0.0 - 1.0)
+  max_error_rate: 0.05
+  # Maximum acceptable p95 latency in milliseconds
+  max_latency_p95_ms: 1000
+
+# Resource requirements for the predictor
+resources:
+  requests:
+    cpu: "1"
+    memory: "2Gi"
+  limits:
+    cpu: "2"
+    memory: "4Gi"
